@@ -1,0 +1,43 @@
+.lightbox
+    position: fixed
+    z-index: 10
+    inset: 0
+    display: flex
+    align-items: center
+    justify-content: center
+    padding: 55px
+    background: #09080cef
+    cursor: zoom-out
+
+    > img
+        max-width: 100%
+        max-height: 100%
+        object-fit: contain
+        cursor: default
+
+.lightbox-close
+    position: absolute
+    top: 20px
+    right: 24px
+    width: 43px
+    height: 43px
+    border: 1px solid #bfafca66
+    border-radius: 13px
+    background: #241f2b
+    color: #fff4eb
+    font-size: 30px
+    cursor: pointer
+
+.lightbox-caption
+    position: absolute
+    bottom: 18px
+    left: 0
+    width: 100%
+    color: #bfafcaad
+    font-size: 12px
+    text-align: center
+    pointer-events: none
+
+@media (max-width: 620px)
+    .lightbox
+        padding: 40px 12px

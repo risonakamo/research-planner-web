@@ -1,0 +1,681 @@
+@use "sass:color"
+
+:root
+    color-scheme: dark
+    --ink: #17141b
+    --surface: #241f2b
+    --plum: #332b3e
+    --cream: #fff4eb
+    --pink: #ffacb5
+    --coral: #ff5864
+    --peach: #fac4b2
+    --cyan: #7fdef2
+    --muted: #bfafca
+    --line: #71647f
+    --content-width: 880px
+
+*, *::before, *::after
+    box-sizing: border-box
+
+html
+    min-width: 360px
+    background: var(--ink)
+
+body
+    min-width: 360px
+    min-height: 100vh
+    margin: 0
+    color: var(--cream)
+    background: radial-gradient(ellipse at 50% -30%, #392b43 0%, var(--ink) 48rem)
+    font-family: "DM Sans", "Segoe UI", sans-serif
+    font-size: 15px
+    -webkit-font-smoothing: antialiased
+
+button, input, textarea
+    font: inherit
+
+button
+    color: inherit
+
+button:focus-visible, input:focus-visible, textarea:focus-visible
+    outline: 2px solid var(--cyan)
+    outline-offset: 3px
+
+.page-shell
+    width: min(calc(100% - 36px), var(--content-width))
+    min-height: 100vh
+    margin: 0 auto
+    padding: 66px 0 110px
+
+.page-header
+    display: flex
+    flex-direction: column
+    align-items: center
+    margin-bottom: 42px
+    text-align: center
+
+.eyebrow
+    color: var(--pink)
+    font-size: 10px
+    font-weight: 800
+    letter-spacing: .2em
+
+h1
+    margin: 8px 0 25px
+    font-size: clamp(32px, 5vw, 48px)
+    font-weight: 850
+    letter-spacing: -.045em
+
+.new-item-button
+    min-width: 148px
+    min-height: 46px
+    border: 1px solid #ffacb577
+    border-radius: 13px
+    background: var(--pink)
+    color: var(--ink)
+    font-size: 14px
+    font-weight: 800
+    cursor: pointer
+    box-shadow: 0 6px 24px #ff586426
+    transition: transform 140ms ease, filter 140ms ease
+
+    &:hover:not(:disabled)
+        transform: translateY(-2px)
+        filter: brightness(1.06)
+
+    &:disabled
+        opacity: .55
+        cursor: default
+
+    span
+        padding-right: 5px
+        font-size: 22px
+        vertical-align: -1px
+
+.item-list
+    display: flex
+    flex-direction: column
+    gap: 13px
+
+.item-card
+    overflow: hidden
+    border: 1px solid #71647f75
+    border-radius: 17px
+    background: linear-gradient(135deg, #2b2532, #211d27)
+    box-shadow: 0 10px 35px #00000018
+    transition: border-color 160ms ease, background 160ms ease, opacity 160ms ease
+
+    &:hover
+        border-color: #bfafca99
+
+    &.expanded, &.editing
+        border-color: var(--pink)
+        background: linear-gradient(135deg, #302735, #211d27)
+
+    &.completed
+        opacity: .57
+
+    &.completed:hover
+        opacity: .83
+
+    &.file-drop-target-active
+        border-color: var(--cyan)
+        box-shadow: 0 0 0 2px #7fdef255, 0 12px 40px #00000045
+
+.item-summary
+    display: flex
+    min-height: 130px
+    align-items: center
+    justify-content: space-between
+    gap: 18px
+    padding: 20px 21px
+    cursor: pointer
+
+.item-copy
+    min-width: 0
+    flex: 1
+
+.item-name
+    overflow: hidden
+    margin: 0
+    color: var(--cream)
+    font-size: 21px
+    font-weight: 750
+    letter-spacing: -.025em
+    text-overflow: ellipsis
+    white-space: nowrap
+
+.item-date
+    margin-top: 7px
+    color: var(--muted)
+    font-size: 12px
+
+.item-description
+    max-width: 650px
+    margin: 12px 0 0
+    color: #bfafcacc
+    font-size: 14px
+    line-height: 1.5
+    white-space: pre-wrap
+
+.summary-meta
+    display: flex
+    min-height: 17px
+    flex-wrap: wrap
+    gap: 10px
+    margin-top: 11px
+
+.attachment-hint, .attachment-count
+    color: #bfafcaad
+    font-size: 11px
+    font-weight: 650
+
+.attachment-hint span
+    color: var(--cyan)
+
+.summary-actions
+    display: flex
+    flex: 0 0 auto
+    align-items: center
+    gap: 14px
+
+.complete-button
+    display: grid
+    width: 27px
+    height: 27px
+    place-items: center
+    border: 1px solid #bfafca77
+    border-radius: 9px
+    background: #17141b77
+    color: var(--ink)
+    font-size: 17px
+    font-weight: 900
+    cursor: pointer
+
+    &:hover:not(:disabled)
+        border-color: var(--cyan)
+
+    &.checked
+        border-color: var(--cyan)
+        background: var(--cyan)
+
+    &:disabled
+        cursor: default
+
+.thumbnail-button, .thumbnail-placeholder
+    display: grid
+    width: 104px
+    height: 76px
+    flex: 0 0 auto
+    overflow: hidden
+    place-items: center
+    border: 1px solid #71647f88
+    border-radius: 10px
+    background: var(--plum)
+
+.thumbnail-button
+    padding: 0
+    cursor: pointer
+
+    img
+        width: 100%
+        height: 100%
+        object-fit: cover
+
+.thumbnail-placeholder
+    color: #bfafca55
+    font-size: 28px
+
+.expanded-content
+    padding: 0 21px 20px
+    cursor: default
+
+.expanded-toolbar
+    display: flex
+    justify-content: flex-end
+    margin: -3px 0 10px
+
+.edit-item-button
+    padding: 7px 11px
+    border: 1px solid #71647f88
+    border-radius: 8px
+    background: #332b3e99
+    color: var(--pink)
+    font-size: 11px
+    font-weight: 750
+    cursor: pointer
+
+.attachment-list
+    display: flex
+    flex-direction: column
+    gap: 7px
+    padding: 3px 0 17px
+
+.attachment-row
+    display: flex
+    min-width: 0
+    align-items: center
+    gap: 11px
+    padding: 7px 9px
+    border: 1px solid #71647f48
+    border-radius: 10px
+    background: #17141b4d
+
+.attachment-icon
+    width: 25px
+    flex: 0 0 auto
+    color: var(--cyan)
+    font-size: 16px
+    text-align: center
+
+.attachment-link
+    display: flex
+    min-width: 0
+    flex: 1
+    flex-direction: column
+    align-items: flex-start
+    gap: 3px
+    overflow: hidden
+    padding: 3px 0
+    border: 0
+    background: transparent
+    text-align: left
+    cursor: pointer
+
+.attachment-fields
+    display: flex
+    min-width: 0
+    flex: 1
+    flex-direction: column
+    gap: 5px
+
+.attachment-edit-value, .attachment-edit-display
+    width: 100%
+    min-width: 0
+    height: 31px
+    padding: 0 8px
+    border: 1px solid #71647f88
+    border-radius: 7px
+    background: var(--ink)
+    color: var(--cream)
+    font-size: 12px
+
+.attachment-edit-display
+    color: var(--muted)
+
+.attachment-kind
+    color: var(--pink)
+    font-size: 9px
+    font-weight: 850
+    letter-spacing: .13em
+
+.attachment-label
+    display: block
+    min-width: 0
+    max-width: 100%
+    overflow: hidden
+    color: var(--cream)
+    font-size: 13px
+    text-overflow: ellipsis
+    white-space: nowrap
+
+.attachment-image
+    width: 39px
+    height: 39px
+    flex: 0 0 auto
+    overflow: hidden
+    padding: 0
+    border: 1px solid #71647f88
+    border-radius: 7px
+    background: var(--plum)
+    cursor: pointer
+
+    img
+        width: 100%
+        height: 100%
+        object-fit: cover
+
+.remove-attachment
+    width: 28px
+    height: 28px
+    flex: 0 0 auto
+    border: 0
+    border-radius: 7px
+    background: transparent
+    color: var(--muted)
+    font-size: 22px
+    cursor: pointer
+
+    &:hover
+        background: #ff586433
+        color: var(--cream)
+
+.attachment-editor
+    display: grid
+    gap: 12px
+    margin: 4px 0 17px
+    padding: 15px
+    border: 1px solid #71647f55
+    border-radius: 12px
+    background: #17141b4d
+
+.attachment-form-row
+    display: grid
+    grid-template-columns: 1fr 1fr auto
+    gap: 8px
+
+    .form-heading
+        grid-column: 1 / -1
+        color: var(--muted)
+        font-size: 11px
+        font-weight: 800
+        letter-spacing: .08em
+        text-transform: uppercase
+
+    input
+        min-width: 0
+        height: 36px
+        padding: 0 10px
+        border: 1px solid #71647f88
+        border-radius: 8px
+        background: var(--ink)
+        color: var(--cream)
+        font-size: 12px
+
+.small-action
+    padding: 0 11px
+    border: 1px solid #ffacb566
+    border-radius: 8px
+    background: #ffacb51f
+    color: var(--pink)
+    font-size: 11px
+    font-weight: 750
+    cursor: pointer
+
+.drop-note, .no-attachments
+    margin: 8px 0 0
+    color: #bfafca99
+    font-size: 12px
+
+.image-browser
+    display: grid
+    grid-template-columns: minmax(0, 1fr) auto
+    align-items: center
+    gap: 15px
+    padding: 14px
+    border: 1px solid #71647f55
+    border-radius: 13px
+    background: #17141b62
+
+.image-preview-wrap
+    position: relative
+    display: grid
+    min-width: 0
+    height: 240px
+    place-items: center
+    overflow: hidden
+    border-radius: 9px
+    background: #100e13
+
+.image-preview
+    max-width: 100%
+    max-height: 100%
+    object-fit: contain
+
+.preview-open
+    position: absolute
+    right: 9px
+    bottom: 9px
+    width: 35px
+    height: 35px
+    border: 1px solid #ffffff33
+    border-radius: 9px
+    background: #17141bcc
+    font-size: 21px
+    cursor: pointer
+
+.image-selector-row
+    display: flex
+    max-width: 110px
+    flex-direction: column
+    gap: 8px
+    overflow-y: auto
+    padding: 2px
+
+.image-selector
+    width: 54px
+    height: 54px
+    flex: 0 0 auto
+    overflow: hidden
+    padding: 0
+    border: 2px solid transparent
+    border-radius: 9px
+    background: var(--plum)
+    cursor: pointer
+
+    &.selected
+        border-color: var(--pink)
+
+    img
+        width: 100%
+        height: 100%
+        object-fit: cover
+
+.field-label
+    display: block
+    margin: 0 0 5px
+    color: var(--muted)
+    font-size: 10px
+    font-weight: 800
+    letter-spacing: .12em
+    text-transform: uppercase
+
+.name-input, .description-input
+    display: block
+    width: 100%
+    border: 1px solid #71647f99
+    border-radius: 9px
+    background: #17141b
+    color: var(--cream)
+
+.name-input
+    height: 43px
+    margin-bottom: 13px
+    padding: 0 12px
+    font-size: 17px
+    font-weight: 700
+
+.description-input
+    resize: vertical
+    min-height: 70px
+    padding: 10px 12px
+    font-size: 13px
+
+.edit-footer
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 12px
+    margin-top: 17px
+    padding-top: 14px
+    border-top: 1px solid #71647f55
+
+.inline-message
+    min-width: 0
+    color: var(--peach)
+    font-size: 12px
+
+.edit-actions
+    display: flex
+    flex: 0 0 auto
+    gap: 8px
+
+.cancel-button, .save-button
+    min-height: 37px
+    padding: 0 13px
+    border-radius: 9px
+    font-size: 12px
+    font-weight: 750
+    cursor: pointer
+
+.cancel-button
+    border: 1px solid #71647f99
+    background: transparent
+    color: var(--muted)
+
+.save-button
+    border: 1px solid var(--pink)
+    background: var(--pink)
+    color: var(--ink)
+
+    &:disabled
+        opacity: .6
+        cursor: wait
+
+.collapse-button
+    display: flex
+    width: 100%
+    align-items: center
+    justify-content: center
+    gap: 8px
+    margin-top: 15px
+    padding: 12px
+    border: 0
+    border-top: 1px solid #71647f55
+    background: transparent
+    color: var(--muted)
+    font-size: 12px
+    font-weight: 750
+    cursor: pointer
+
+    span
+        color: var(--pink)
+        font-size: 18px
+
+.empty-state
+    display: flex
+    min-height: 280px
+    flex-direction: column
+    align-items: center
+    justify-content: center
+    padding: 30px
+    border: 1px dashed #71647f66
+    border-radius: 18px
+    color: var(--muted)
+    text-align: center
+
+    h2
+        margin: 14px 0 6px
+        color: var(--cream)
+        font-size: 18px
+
+    p
+        max-width: 350px
+        margin: 0
+        font-size: 13px
+        line-height: 1.5
+
+.empty-glyph
+    color: var(--pink)
+    font-size: 35px
+
+.completed-toggle
+    position: fixed
+    right: max(22px, calc((100vw - var(--content-width)) / 2))
+    bottom: 20px
+    display: flex
+    align-items: center
+    gap: 9px
+    padding: 10px 13px
+    border: 1px solid #71647f99
+    border-radius: 12px
+    background: #241f2bee
+    color: var(--cream)
+    font-size: 12px
+    font-weight: 700
+    box-shadow: 0 6px 25px #00000055
+    cursor: pointer
+
+    &:disabled
+        opacity: .5
+        cursor: default
+
+.toggle-track
+    display: flex
+    width: 30px
+    height: 17px
+    align-items: center
+    padding: 2px
+    border-radius: 20px
+    background: #71647f
+    transition: background 120ms ease
+
+    span
+        width: 13px
+        height: 13px
+        border-radius: 50%
+        background: var(--cream)
+        transition: transform 120ms ease
+
+    &.active
+        background: #bd6577
+
+        span
+            transform: translateX(13px)
+
+@media (max-width: 620px)
+    .page-shell
+        width: min(calc(100% - 22px), var(--content-width))
+        padding-top: 38px
+
+    .item-summary
+        min-height: 112px
+        gap: 10px
+        padding: 16px 13px
+
+    .item-name
+        font-size: 17px
+
+    .summary-actions
+        gap: 8px
+
+    .thumbnail-button, .thumbnail-placeholder
+        width: 76px
+        height: 61px
+
+    .expanded-content
+        padding: 0 13px 14px
+
+    .attachment-form-row
+        grid-template-columns: 1fr
+
+    .attachment-form-row .form-heading
+        grid-column: auto
+
+    .small-action
+        min-height: 34px
+
+    .image-browser
+        grid-template-columns: minmax(0, 1fr)
+
+    .image-preview-wrap
+        height: 200px
+
+    .image-selector-row
+        max-width: 100%
+        flex-direction: row
+
+    .edit-footer
+        align-items: flex-start
+        flex-direction: column
+
+    .edit-actions
+        width: 100%
+
+    .edit-actions button
+        flex: 1
+
+    .completed-toggle
+        right: 12px
+        bottom: 12px
+
