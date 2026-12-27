@@ -22,6 +22,7 @@
     let folderPath:string=$state("");
     let folderText:string=$state("");
     let statusMessage:string=$state("");
+    let clipboardImageError:string=$state("");
     let isSaving:boolean=$state(false);
 
     let visibleItems:ItemCardState[]=$derived.by(()=>{
@@ -93,6 +94,7 @@
             completed:false,
             attachments:[],
         };
+        clipboardImageError="";
         editingID=draftID;
         expandedID=draftID;
         activeID=draftID;
@@ -109,6 +111,7 @@
             completed:item.completed,
             attachments:item.attachments.map((attachment:ResearchAttachment):ResearchAttachment=>({...attachment})),
         };
+        clipboardImageError="";
         editingID=item.id;
         expandedID=item.id;
         activeID=item.id;
@@ -118,7 +121,51 @@
     {
         draft=null;
         editingID=null;
+        clipboardImageError="";
         statusMessage="";
+    }
+
+    async function pasteImageFromClipboard():Promise<void>
+    {
+        clipboardImageError="";
+        if (draft===null||editingID===null)
+        {
+            clipboardImageError="Open an item for editing first.";
+            return;
+        }
+        if (navigator.clipboard?.read===undefined)
+        {
+            clipboardImageError="Clipboard image access is unavailable.";
+            return;
+        }
+        try
+        {
+            const clipboardItems:ClipboardItems=await navigator.clipboard.read();
+            let imageBlob:Blob|null=null;
+            for (const clipboardItem of clipboardItems)
+            {
+                const imageType:string|undefined=clipboardItem.types.find((type:string):boolean=>type.startsWith("image/"));
+                if (imageType!==undefined)
+                {
+                    imageBlob=await clipboardItem.getType(imageType);
+                    break;
+                }
+            }
+            if (imageBlob===null)
+            {
+                clipboardImageError="Clipboard does not contain an image.";
+                return;
+            }
+            const imageData:number[]=Array.from(new Uint8Array(await imageBlob.arrayBuffer()));
+            const extension:string=imageBlob.type.split("/")[1]?.replace("+xml","")??"png";
+            const attachment:ResearchAttachment=await ImportImage(`clipboard-image.${extension}`,imageBlob.type,imageData);
+            await attachToItem(editingID,attachment);
+            clipboardImageError="";
+        }
+        catch (error:unknown)
+        {
+            clipboardImageError=error instanceof Error?error.message:"Could not read an image from the clipboard.";
+        }
     }
 
     async function saveItem():Promise<void>
@@ -683,6 +730,15 @@
                                     <button class="small-action" type="button" onclick={addFolderLink}>Add folder</button>
                                 </div>
                                 <p class="drop-note">You can also drop files, images, or folders onto this item.</p>
+                            </div>
+                        {/if}
+
+                        {#if isEditing&&draft!==null}
+                            <div class="clipboard-image-row">
+                                <button class="small-action clipboard-image-button" type="button" onclick={()=>void pasteImageFromClipboard()}>Paste image from clipboard</button>
+                                {#if clipboardImageError!==""}
+                                    <span class="clipboard-image-error" role="alert">{clipboardImageError}</span>
+                                {/if}
                             </div>
                         {/if}
 
