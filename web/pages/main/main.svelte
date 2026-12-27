@@ -515,8 +515,6 @@
 
 <main class="page-shell">
     <header class="page-header">
-        <div class="eyebrow">YOUR PERSONAL RESEARCH SHELF</div>
-        <h1>Research Planner</h1>
         <button class="new-item-button" type="button" onclick={createDraft} disabled={editingID!==null}>
             <span aria-hidden="true">+</span> New item
         </button>
@@ -541,6 +539,7 @@
             {@const isEditing=editingID===item.id&&draft!==null}
             {@const itemData=isEditing&&draft!==null?draft:item}
             {@const imageAttachments=itemData.attachments.filter((attachment:ResearchAttachment):boolean=>attachment.kind==="image")}
+            {@const linkAttachments=itemData.attachments.filter((attachment:ResearchAttachment):boolean=>attachment.kind!=="image")}
             {@const thumbnailID=isDraft?currentImageID(itemData):item.thumbnailId}
             {@const isExpanded=expandedID===item.id||isEditing}
             <article
@@ -559,29 +558,6 @@
                 onfocusin={()=>activeID=item.id}
             >
                 <div class="item-summary">
-                    <div class="item-copy">
-                        {#if isEditing&&draft!==null}
-                            <label class="field-label" for={`name-${item.id}`}>Name</label>
-                            <input id={`name-${item.id}`} class="name-input" bind:value={draft.name} placeholder="What do you want to research?" />
-                            <label class="field-label" for={`description-${item.id}`}>Description</label>
-                            <textarea id={`description-${item.id}`} class="description-input" bind:value={draft.description} placeholder="Keep the context you want to remember…" rows="3"></textarea>
-                        {:else}
-                            <h2 class="item-name">{itemData.name}</h2>
-                            <p class="item-date">{formatResearchDate(itemData.createdAt)}</p>
-                            {#if itemData.description.trim()!==""}
-                                <p class="item-description">{itemData.description}</p>
-                            {/if}
-                        {/if}
-                        <div class="summary-meta">
-                            {#if itemData.attachments.some((attachment:ResearchAttachment):boolean=>attachment.kind!=="image")}
-                                <span class="attachment-hint"><span aria-hidden="true">↗</span> Links and folders</span>
-                            {/if}
-                            {#if imageAttachments.length>0}
-                                <span class="attachment-count">{imageAttachments.length} {imageAttachments.length===1?"image":"images"}</span>
-                            {/if}
-                        </div>
-                    </div>
-
                     <div class="summary-actions">
                         <button
                             class="complete-button"
@@ -608,6 +584,29 @@
                             <div class="thumbnail-placeholder" aria-hidden="true"><span>✳</span></div>
                         {/if}
                     </div>
+                    <div class="item-copy">
+                        {#if isEditing&&draft!==null}
+                            <label class="field-label" for={`name-${item.id}`}>Name</label>
+                            <input id={`name-${item.id}`} class="name-input" bind:value={draft.name} placeholder="What do you want to research?" />
+                            <label class="field-label" for={`description-${item.id}`}>Description</label>
+                            <textarea id={`description-${item.id}`} class="description-input" bind:value={draft.description} placeholder="Keep the context you want to remember…" rows="3"></textarea>
+                        {:else}
+                            <h2 class="item-name">{itemData.name}</h2>
+                            <p class="item-date">{formatResearchDate(itemData.createdAt)}</p>
+                            {#if itemData.description.trim()!==""}
+                                <p class="item-description">{itemData.description}</p>
+                            {/if}
+                        {/if}
+                        <div class="summary-meta">
+                            {#if itemData.attachments.some((attachment:ResearchAttachment):boolean=>attachment.kind!=="image")}
+                                <span class="attachment-hint"><span aria-hidden="true">↗</span> Links and folders</span>
+                            {/if}
+                            {#if imageAttachments.length>0}
+                                <span class="attachment-count">{imageAttachments.length} {imageAttachments.length===1?"image":"images"}</span>
+                            {/if}
+                        </div>
+                    </div>
+
                 </div>
 
                 {#if isExpanded}
@@ -617,33 +616,26 @@
                                 <button class="edit-item-button" type="button" onclick={()=>beginEdit(item)}>Edit item</button>
                             </div>
                         {/if}
-                        {#if itemData.attachments.length>0}
+                        {#if linkAttachments.length>0}
                             <div class="attachment-list" aria-label="Attachments">
-                                {#each itemData.attachments as attachment (attachment.id)}
+                                {#each linkAttachments as attachment (attachment.id)}
                                     <div class="attachment-row">
-                                        {#if attachment.kind==="image"}
-                                            <button class="attachment-image" type="button" title={attachmentLabel(attachment)} onclick={()=>{selectedImageByItem[item.id]=attachment.id;openLightbox(item.id,attachment.id);}}>
-                                                <img src={imageSource(attachment.id)} alt={attachmentLabel(attachment)} />
-                                            </button>
-                                            <span class="attachment-label">{attachmentLabel(attachment)}</span>
+                                        <span class="attachment-icon" aria-hidden="true">{attachment.kind==="web"?"↗":"▣"}</span>
+                                        {#if isEditing}
+                                            <div class="attachment-fields">
+                                                <span class="attachment-kind">{attachment.kind==="web"?"WEB LINK":"FOLDER"}</span>
+                                                {#if attachment.kind==="web"}
+                                                    <input class="attachment-edit-value" aria-label="Web link URL" bind:value={attachment.url} />
+                                                {:else}
+                                                    <input class="attachment-edit-value" aria-label="Folder path" bind:value={attachment.folderPath} />
+                                                {/if}
+                                                <input class="attachment-edit-display" aria-label="Attachment display text (optional)" bind:value={attachment.displayText} placeholder="Display text (optional)" />
+                                            </div>
                                         {:else}
-                                            <span class="attachment-icon" aria-hidden="true">{attachment.kind==="web"?"↗":"▣"}</span>
-                                            {#if isEditing}
-                                                <div class="attachment-fields">
-                                                    <span class="attachment-kind">{attachment.kind==="web"?"WEB LINK":"FOLDER"}</span>
-                                                    {#if attachment.kind==="web"}
-                                                        <input class="attachment-edit-value" aria-label="Web link URL" bind:value={attachment.url} />
-                                                    {:else}
-                                                        <input class="attachment-edit-value" aria-label="Folder path" bind:value={attachment.folderPath} />
-                                                    {/if}
-                                                    <input class="attachment-edit-display" aria-label="Attachment display text (optional)" bind:value={attachment.displayText} placeholder="Display text (optional)" />
-                                                </div>
-                                            {:else}
-                                                <button class="attachment-link" type="button" title={attachmentLabel(attachment)} onclick={()=>void openAttachment(attachment)}>
-                                                    <span class="attachment-kind">{attachment.kind==="web"?"WEB LINK":"FOLDER"}</span>
-                                                    <span class="attachment-label">{attachmentLabel(attachment)}</span>
-                                                </button>
-                                            {/if}
+                                            <button class="attachment-link" type="button" title={attachmentLabel(attachment)} onclick={()=>void openAttachment(attachment)}>
+                                                <span class="attachment-kind">{attachment.kind==="web"?"WEB LINK":"FOLDER"}</span>
+                                                <span class="attachment-label">{attachmentLabel(attachment)}</span>
+                                            </button>
                                         {/if}
                                         {#if isEditing}
                                             <button class="remove-attachment" type="button" aria-label={`Remove ${attachmentLabel(attachment)}`} onclick={()=>removeAttachment(item.id,attachment.id)}>×</button>
@@ -651,8 +643,29 @@
                                     </div>
                                 {/each}
                             </div>
-                        {:else if !isEditing}
+                        {:else if itemData.attachments.length===0&&!isEditing}
                             <p class="no-attachments">No links, folders, or images attached yet.</p>
+                        {/if}
+
+                        {#if imageAttachments.length>0}
+                            <div class="image-gallery" aria-label="Attached images">
+                                {#each imageAttachments as imageAttachment (imageAttachment.id)}
+                                    <div class="image-gallery-item">
+                                        <button
+                                            class="image-tile"
+                                            class:selected={selectedImageByItem[item.id]===imageAttachment.id}
+                                            type="button"
+                                            aria-label={`View ${imageAttachment.originalName??"attached image"}`}
+                                            onclick={()=>{selectedImageByItem[item.id]=imageAttachment.id;openLightbox(item.id,imageAttachment.id);}}
+                                        >
+                                            <img src={imageSource(imageAttachment.id)} alt="" />
+                                        </button>
+                                        {#if isEditing}
+                                            <button class="image-remove" type="button" aria-label={`Remove ${attachmentLabel(imageAttachment)}`} onclick={()=>removeAttachment(item.id,imageAttachment.id)}>×</button>
+                                        {/if}
+                                    </div>
+                                {/each}
+                            </div>
                         {/if}
 
                         {#if isEditing&&draft!==null}
@@ -670,28 +683,6 @@
                                     <button class="small-action" type="button" onclick={addFolderLink}>Add folder</button>
                                 </div>
                                 <p class="drop-note">You can also drop files, images, or folders onto this item.</p>
-                            </div>
-                        {/if}
-
-                        {#if imageAttachments.length>0}
-                            <div class="image-browser">
-                                <div class="image-preview-wrap">
-                                    <img class="image-preview" src={imageSource(currentImageID(itemData))} alt={imageAttachments.find((attachment:ResearchAttachment):boolean=>attachment.id===currentImageID(itemData))?.originalName??"Attached image"} />
-                                    <button class="preview-open" type="button" aria-label="View image larger" onclick={()=>openLightbox(item.id,currentImageID(itemData))}>⤢</button>
-                                </div>
-                                <div class="image-selector-row" aria-label="Choose attached image">
-                                    {#each imageAttachments as imageAttachment (imageAttachment.id)}
-                                        <button
-                                            class="image-selector"
-                                            class:selected={currentImageID(itemData)===imageAttachment.id}
-                                            type="button"
-                                            aria-label={`Show ${imageAttachment.originalName??"attached image"}`}
-                                            onclick={()=>{selectedImageByItem[item.id]=imageAttachment.id;openLightbox(item.id,imageAttachment.id);}}
-                                        >
-                                            <img src={imageSource(imageAttachment.id)} alt="" />
-                                        </button>
-                                    {/each}
-                                </div>
                             </div>
                         {/if}
 
