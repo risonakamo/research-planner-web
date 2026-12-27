@@ -183,7 +183,8 @@
         try
         {
             let savedItem:ResearchItem;
-            if (editingID===draftID)
+            const creatingItem:boolean=editingID===draftID;
+            if (creatingItem)
             {
                 savedItem=await CreateItem(draft);
             }
@@ -193,7 +194,7 @@
             }
             draft=null;
             editingID=null;
-            expandedID=savedItem.id;
+            expandedID=creatingItem?null:savedItem.id;
             statusMessage="";
             await reloadItems();
         }
@@ -634,9 +635,9 @@
                     <div class="item-copy">
                         {#if isEditing&&draft!==null}
                             <label class="field-label" for={`name-${item.id}`}>Name</label>
-                            <input id={`name-${item.id}`} class="name-input" bind:value={draft.name} placeholder="What do you want to research?" />
+                            <input id={`name-${item.id}`} class="name-input" bind:value={draft.name} placeholder="name" onkeydown={(event:KeyboardEvent)=>{if (event.key==="Enter"){event.preventDefault();void saveItem();}}} />
                             <label class="field-label" for={`description-${item.id}`}>Description</label>
-                            <textarea id={`description-${item.id}`} class="description-input" bind:value={draft.description} placeholder="Keep the context you want to remember…" rows="3"></textarea>
+                            <textarea id={`description-${item.id}`} class="description-input" bind:value={draft.description} placeholder="description" rows="3"></textarea>
                         {:else}
                             <h2 class="item-name">{itemData.name}</h2>
                             <p class="item-date">{formatResearchDate(itemData.createdAt)}</p>
@@ -751,7 +752,7 @@
                                 </div>
                             </div>
                         {:else}
-                            <button class="collapse-button" type="button" onclick={()=>expandedID=null}>Collapse <span aria-hidden="true">⌃</span></button>
+                            <button class="collapse-button" type="button" aria-label="Collapse item" onclick={()=>expandedID=null}><span aria-hidden="true">⌃</span></button>
                         {/if}
                     </div>
                 {/if}
