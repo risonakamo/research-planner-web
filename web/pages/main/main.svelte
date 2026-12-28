@@ -295,6 +295,16 @@
                 event.preventDefault();
                 moveLightbox(-1);
             }
+            else if (event.key.toLowerCase()==="d")
+            {
+                event.preventDefault();
+                moveLightbox(1);
+            }
+            else if (event.key.toLowerCase()==="a")
+            {
+                event.preventDefault();
+                moveLightbox(-1);
+            }
         }
     }
 
@@ -622,9 +632,8 @@
                             <button
                                 class="thumbnail-button"
                                 type="button"
-                                aria-label="Expand item"
-                                onclick={(event:MouseEvent)=>{event.stopPropagation();activeID=item.id;expandedID=item.id;selectedImageByItem[item.id]=thumbnailID;}}
-                                oncontextmenu={(event:MouseEvent)=>{event.preventDefault();event.stopPropagation();openLightbox(item.id,thumbnailID);}}
+                                aria-label="View thumbnail"
+                                onclick={(event:MouseEvent)=>{event.stopPropagation();openLightbox(item.id,thumbnailID);}}
                             >
                                 <img src={imageSource(thumbnailID)} alt="" />
                             </button>
@@ -767,7 +776,10 @@
 </main>
 
 {#if lightboxItemID!==null&&lightboxImageID!==null}
-    <ImageLightbox imageURL={imageSource(lightboxImageID)} onClose={closeLightbox} />
+    {@const lightboxItem=draft?.id===lightboxItemID?draft:items.find((candidate:ResearchItem):boolean=>candidate.id===lightboxItemID)}
+    {@const lightboxImages=lightboxItem?.attachments.filter((attachment:ResearchAttachment):boolean=>attachment.kind==="image")??[]}
+    {@const lightboxIndex=lightboxImages.findIndex((attachment:ResearchAttachment):boolean=>attachment.id===lightboxImageID)}
+    <ImageLightbox imageURL={imageSource(lightboxImageID)} counter={`${lightboxIndex+1}/${lightboxImages.length}`} onClose={closeLightbox} onWheel={(direction:number)=>moveLightbox(direction)} onMove={(direction:number)=>moveLightbox(direction)} />
 {/if}
 
 {#if statusMessage!==""&&editingID===null}
