@@ -690,6 +690,7 @@
                                 type="button"
                                 aria-label="View thumbnail"
                                 onclick={(event:MouseEvent)=>{event.stopPropagation();openLightbox(item.id,thumbnailID);}}
+                                oncontextmenu={(event:MouseEvent)=>{event.preventDefault();event.stopPropagation();selectedImageByItem[item.id]=thumbnailID;openLightbox(item.id,thumbnailID);}}
                             >
                                 <img src={imageSource(thumbnailID)} alt="" />
                             </button>
@@ -771,6 +772,7 @@
                                             type="button"
                                             aria-label={`View ${imageAttachment.originalName??"attached image"}`}
                                             onclick={()=>{selectedImageByItem[item.id]=imageAttachment.id;openLightbox(item.id,imageAttachment.id);}}
+                                            oncontextmenu={(event:MouseEvent)=>{event.preventDefault();event.stopPropagation();selectedImageByItem[item.id]=imageAttachment.id;openLightbox(item.id,imageAttachment.id);}}
                                         >
                                             <img src={imageSource(imageAttachment.id)} alt="" />
                                         </button>

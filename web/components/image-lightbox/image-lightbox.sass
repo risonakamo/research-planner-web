@@ -15,20 +15,29 @@
         object-fit: contain
         cursor: default
 
-.lightbox-close
+.lightbox-action-button
     position: absolute
-    top: 20px
-    right: 24px
-    width: 43px
-    height: 43px
+    width: 40px
+    height: 40px
+    min-width: 40px
+    min-height: 40px
+    box-sizing: border-box
     border: 1px solid #bfafca66
     border-radius: 13px
     background: #241f2b
     color: #fff4eb
-    font-size: 30px
     cursor: pointer
 
-.lightbox-caption
+    &:hover
+        border-color: #bfafcaaa
+        background: #332b3e
+
+.lightbox-close
+    top: 20px
+    right: 24px
+    font-size: 30px
+
+.lightbox-counter
     position: absolute
     bottom: 15px
     left: 0
@@ -38,6 +47,56 @@
     text-align: center
     pointer-events: none
 
+.lightbox-help-button
+    right: 24px
+    bottom: 20px
+    display: grid
+    place-items: center
+    font-size: 20px
+    font-weight: 700
+    cursor: pointer
+
+.lightbox-help-panel
+    position: absolute
+    right: 24px
+    bottom: 74px
+    width: min(320px, calc(100vw - 32px))
+    padding: 16px 18px
+    border: 1px solid #71647f99
+    border-radius: 13px
+    background: #241f2b
+    color: #fff4eb
+    box-shadow: 0 10px 35px #00000088
+    cursor: default
+
+    h2
+        margin: 0 0 10px
+        font-size: 14px
+
+    ul
+        display: flex
+        flex-direction: column
+        gap: 8px
+        margin: 0
+        padding-left: 18px
+        color: #bfafca
+        font-size: 12px
+
+    kbd
+        padding: 1px 5px
+        border: 1px solid #71647f99
+        border-radius: 4px
+        background: #17141b
+        color: #fff4eb
+
 @media (max-width: 620px)
     .lightbox
         padding: 40px 12px
+
+    .lightbox-help-button
+        right: 14px
+        bottom: 14px
+
+    .lightbox-help-panel
+        right: 14px
+        bottom: 66px
