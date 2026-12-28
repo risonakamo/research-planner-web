@@ -234,13 +234,25 @@ button:focus-visible, input:focus-visible, textarea:focus-visible
     padding: 0 21px 20px
     cursor: default
 
-.expanded-toolbar
+.summary-edit-slot
     display: flex
+    width: 112px
+    flex: 0 0 112px
+    align-items: center
     justify-content: flex-end
-    margin: -3px 0 10px
+
+.summary-control-stack
+    display: flex
+    flex-direction: column
+    align-items: flex-end
+    gap: 6px
 
 .edit-item-button
-    padding: 7px 11px
+    flex: 0 0 auto
+    width: 92px
+    height: 31px
+    align-self: center
+    padding: 0 8px
     border: 1px solid #71647f88
     border-radius: 8px
     background: #332b3e99
@@ -248,6 +260,30 @@ button:focus-visible, input:focus-visible, textarea:focus-visible
     font-size: 11px
     font-weight: 750
     cursor: pointer
+    visibility: hidden
+
+    &.visible
+        visibility: visible
+
+.mark-complete-button
+    width: 92px
+    height: 31px
+    padding: 0
+    border: 1px solid #7ab88c88
+    border-radius: 8px
+    background: #294333aa
+    color: #a7e5b7
+    font-size: 17px
+    font-weight: 800
+    cursor: pointer
+    visibility: hidden
+
+    &.visible
+        visibility: visible
+
+    &:hover
+        border-color: #9bd9aa
+        background: #31533e
 
 .attachment-list
     display: flex
@@ -624,6 +660,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible
 
     .summary-actions
         gap: 8px
+
+    .summary-edit-slot
+        width: 94px
+        flex-basis: 94px
 
     .thumbnail-button, .thumbnail-placeholder
         width: 76px

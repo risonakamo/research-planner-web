@@ -617,17 +617,19 @@
             >
                 <div class="item-summary">
                     <div class="summary-actions">
-                        <button
-                            class="complete-button"
-                            class:checked={itemData.completed}
-                            type="button"
-                            aria-label={itemData.completed?"Mark incomplete":"Mark complete"}
-                            title={itemData.completed?"Mark incomplete":"Mark complete"}
-                            disabled={isDraft||isEditing}
-                            onclick={(event:MouseEvent)=>{event.stopPropagation();if (!isDraft) void toggleCompleted(itemData as ItemCardState);}}
-                        >
-                            {#if itemData.completed}<span aria-hidden="true">✓</span>{/if}
-                        </button>
+                        {#if showCompleted}
+                            <button
+                                class="complete-button"
+                                class:checked={itemData.completed}
+                                type="button"
+                                aria-label={itemData.completed?"Mark incomplete":"Mark complete"}
+                                title={itemData.completed?"Mark incomplete":"Mark complete"}
+                                disabled={isDraft||isEditing}
+                                onclick={(event:MouseEvent)=>{event.stopPropagation();if (!isDraft) void toggleCompleted(itemData as ItemCardState);}}
+                            >
+                                {#if itemData.completed}<span aria-hidden="true">✓</span>{/if}
+                            </button>
+                        {/if}
                         {#if thumbnailID!==""}
                             <button
                                 class="thumbnail-button"
@@ -663,16 +665,17 @@
                             {/if}
                         </div>
                     </div>
+                    <div class="summary-edit-slot">
+                        <div class="summary-control-stack">
+                            <button class="edit-item-button" class:visible={isExpanded&&!isEditing} type="button" aria-hidden={!isExpanded||isEditing} disabled={!isExpanded||isEditing} tabindex={isExpanded&&!isEditing?0:-1} onclick={(event:MouseEvent)=>{event.stopPropagation();beginEdit(item);}}>Edit item</button>
+                            <button class="mark-complete-button" class:visible={isExpanded&&!isEditing&&!showCompleted} type="button" aria-label="Mark complete" title="Mark complete" aria-hidden={!isExpanded||isEditing||showCompleted} disabled={!isExpanded||isEditing||showCompleted||isDraft} tabindex={isExpanded&&!isEditing&&!showCompleted?0:-1} onclick={(event:MouseEvent)=>{event.stopPropagation();if (!isDraft) void toggleCompleted(itemData as ItemCardState);}}>✓</button>
+                        </div>
+                    </div>
 
                 </div>
 
                 {#if isExpanded}
                     <div class="expanded-content" onclick={(event:MouseEvent)=>event.stopPropagation()}>
-                        {#if !isEditing}
-                            <div class="expanded-toolbar">
-                                <button class="edit-item-button" type="button" onclick={()=>beginEdit(item)}>Edit item</button>
-                            </div>
-                        {/if}
                         {#if linkAttachments.length>0}
                             <div class="attachment-list" aria-label="Attachments">
                                 {#each linkAttachments as attachment (attachment.id)}
