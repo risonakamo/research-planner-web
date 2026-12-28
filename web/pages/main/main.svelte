@@ -14,6 +14,8 @@
     let expandedID:string|null=$state(null);
     let activeID:string|null=$state(null);
     let showCompleted:boolean=$state(false);
+    let sortMode:"date-asc"|"date-desc"|"random"=$state("date-desc");
+    let randomOrder:string[]=$state([]);
     let selectedImageByItem:Record<string,string>=$state({});
     let lightboxItemID:string|null=$state(null);
     let lightboxImageID:string|null=$state(null);
@@ -31,7 +33,18 @@
         {
             result.push({...draft,thumbnailId:chooseImageID(draft.attachments)});
         }
-        for (const item of items)
+        const orderedItems:ItemCardState[]=items.slice();
+        if (sortMode==="random")
+        {
+            const orderByID:Map<string,number>=new Map(randomOrder.map((id:string,index:number):[string,number]=>[id,index]));
+            orderedItems.sort((left:ItemCardState,right:ItemCardState):number=>(orderByID.get(left.id)??Number.MAX_SAFE_INTEGER)-(orderByID.get(right.id)??Number.MAX_SAFE_INTEGER));
+        }
+        else
+        {
+            const direction:number=sortMode==="date-asc"?1:-1;
+            orderedItems.sort((left:ItemCardState,right:ItemCardState):number=>direction*(Date.parse(left.createdAt)-Date.parse(right.createdAt)));
+        }
+        for (const item of orderedItems)
         {
             let itemToShow:ItemCardState=item;
             if (draft!==null&&draft.id===item.id)
@@ -78,6 +91,30 @@
         const randomIndex:number=Math.floor(Math.random()*imageAttachments.length);
         return imageAttachments[randomIndex].id;
     }
+
+    function shuffleItems():void
+    {
+        const shuffledIDs:string[]=items.map((item:ItemCardState):string=>item.id);
+        for (let index:number=shuffledIDs.length-1;index>0;index--)
+        {
+            const swapIndex:number=Math.floor(Math.random()*(index+1));
+            [shuffledIDs[index],shuffledIDs[swapIndex]]=[shuffledIDs[swapIndex],shuffledIDs[index]];
+        }
+        randomOrder=shuffledIDs;
+        sortMode="random";
+    }
+
+    function toggleDateSort():void
+    {
+        sortMode=sortMode==="date-desc"?"date-asc":"date-desc";
+    }
+
+    function shuffleThumbnails():void
+    {
+        items=items.map((item:ItemCardState):ItemCardState=>({...item,thumbnailId:chooseImageID(item.attachments)}));
+    }
+
+    let completedItemCount:number=$derived(items.filter((item:ItemCardState):boolean=>item.completed).length);
 
     function createDraft():void
     {
@@ -772,10 +809,18 @@
         {/each}
     </section>
 
-    <button class="completed-toggle" type="button" aria-pressed={showCompleted} disabled={editingID!==null} onclick={()=>showCompleted=!showCompleted}>
-        <span class="toggle-track" class:active={showCompleted}><span></span></span>
-        Show completed
-    </button>
+    <footer class="status-bar" aria-label="Item list controls">
+        <div class="status-bar-counts">
+            <span>{items.length} {items.length===1?"item":"items"}</span>
+            <span>{completedItemCount} completed</span>
+        </div>
+        <div class="status-bar-controls">
+            <button class="status-bar-button completed-status-button" type="button" aria-pressed={showCompleted} disabled={editingID!==null} onclick={()=>showCompleted=!showCompleted}>show complete: {showCompleted?"yes":"no"}</button>
+            <button class="status-bar-button" type="button" disabled={editingID!==null||items.length<2} onclick={shuffleItems}>shuffle items</button>
+            <button class="status-bar-button" type="button" disabled={editingID!==null||items.length<2} onclick={toggleDateSort}>sort mode: {sortMode==="random"?"random":sortMode==="date-asc"?"date ↑":"date ↓"}</button>
+            <button class="status-bar-button" type="button" disabled={editingID!==null||items.filter((item:ItemCardState):boolean=>item.attachments.some((attachment:ResearchAttachment):boolean=>attachment.kind==="image")).length===0} onclick={shuffleThumbnails}>shuffle thumbnails</button>
+        </div>
+    </footer>
 </main>
 
 {#if lightboxItemID!==null&&lightboxImageID!==null}

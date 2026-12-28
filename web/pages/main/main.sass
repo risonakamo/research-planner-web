@@ -59,7 +59,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible
     width: min(calc(100% - 36px), var(--content-width))
     min-height: 100vh
     margin: 0 auto
-    padding: 30px 0 110px
+    padding: 30px 0 76px
 
 .page-header
     display: flex
@@ -232,6 +232,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible
 
 .expanded-content
     padding: 0 21px 20px
+    padding-bottom: 0
     cursor: default
 
 .summary-edit-slot
@@ -561,7 +562,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible
     justify-content: center
     gap: 8px
     margin-top: 15px
-    padding: 12px
+    padding: 9px 0 5px
     border: 0
     border-top: 1px solid #71647f55
     background: transparent
@@ -601,49 +602,58 @@ button:focus-visible, input:focus-visible, textarea:focus-visible
     color: var(--pink)
     font-size: 35px
 
-.completed-toggle
+.status-bar
     position: fixed
-    right: max(22px, calc((100vw - var(--content-width)) / 2))
-    bottom: 20px
+    z-index: 5
+    right: 0
+    bottom: 0
+    left: 0
     display: flex
     align-items: center
-    gap: 9px
-    padding: 10px 13px
-    border: 1px solid #71647f99
-    border-radius: 12px
-    background: #241f2bee
-    color: var(--cream)
-    font-size: 12px
-    font-weight: 700
-    box-shadow: 0 6px 25px #00000055
+    justify-content: space-between
+    gap: 12px
+    min-height: 38px
+    padding: 4px 14px
+    border-top: 1px solid #71647f99
+    background: #211c29
+    color: #d9cddd
+    font-size: 11px
+    box-shadow: 0 -5px 20px #00000030
+
+.status-bar-counts, .status-bar-controls
+    display: flex
+    min-width: 0
+    align-items: center
+    gap: 2px
+
+.status-bar-counts span
+    padding: 0 9px
+    white-space: nowrap
+
+.status-bar-counts span + span
+    border-left: 1px solid #71647f77
+
+.status-bar-button
+    min-height: 28px
+    padding: 0 9px
+    border: 0
+    border-radius: 4px
+    background: transparent
+    color: inherit
+    font-size: 11px
+    white-space: nowrap
     cursor: pointer
 
+    &:hover:not(:disabled)
+        background: #ffffff1c
+        color: var(--cream)
+
     &:disabled
-        opacity: .5
+        opacity: .42
         cursor: default
 
-.toggle-track
-    display: flex
-    width: 30px
-    height: 17px
-    align-items: center
-    padding: 2px
-    border-radius: 20px
-    background: #71647f
-    transition: background 120ms ease
-
-    span
-        width: 13px
-        height: 13px
-        border-radius: 50%
-        background: var(--cream)
-        transition: transform 120ms ease
-
-    &.active
-        background: #bd6577
-
-        span
-            transform: translateX(13px)
+.completed-status-button:hover:not(:disabled)
+    background: #ffffff30
 
 @media (max-width: 620px)
     .page-shell
@@ -692,7 +702,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible
     .edit-actions button
         flex: 1
 
-    .completed-toggle
-        right: 12px
-        bottom: 12px
+    .status-bar
+        align-items: stretch
+        flex-direction: column
+        gap: 3px
+        padding: 4px 6px
+
+    .status-bar-counts
+        justify-content: center
+
+    .status-bar-controls
+        justify-content: center
+        flex-wrap: wrap
+
+    .status-bar-button
+        min-height: 25px
+        padding: 0 6px
+        font-size: 10px
 
