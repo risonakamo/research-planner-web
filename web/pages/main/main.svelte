@@ -73,7 +73,11 @@
             items=loadedItems
                 .slice()
                 .sort((left:ResearchItem,right:ResearchItem):number=>Date.parse(right.createdAt)-Date.parse(left.createdAt))
-                .map((item:ResearchItem):ItemCardState=>({...item,thumbnailId:chooseImageID(item.attachments)}));
+                .map((item:ResearchItem):ItemCardState=>{
+                    const currentThumbnailID:string=items.find((currentItem:ItemCardState):boolean=>currentItem.id===item.id)?.thumbnailId??"";
+                    const keepCurrentThumbnail:boolean=currentThumbnailID!==""&&item.attachments.some((attachment:ResearchAttachment):boolean=>attachment.id===currentThumbnailID&&attachment.kind==="image");
+                    return {...item,thumbnailId:keepCurrentThumbnail?currentThumbnailID:chooseImageID(item.attachments)};
+                });
         }
         catch (error:unknown)
         {
