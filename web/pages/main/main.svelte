@@ -114,6 +114,19 @@
         items=items.map((item:ItemCardState):ItemCardState=>({...item,thumbnailId:chooseImageID(item.attachments)}));
     }
 
+    function toggleShowCompleted():void
+    {
+        if (showCompleted&&expandedID!==null)
+        {
+            const expandedItem:ResearchItem|undefined=draft?.id===expandedID?draft:items.find((item:ItemCardState):boolean=>item.id===expandedID);
+            if (expandedItem?.completed)
+            {
+                expandedID=null;
+            }
+        }
+        showCompleted=!showCompleted;
+    }
+
     let completedItemCount:number=$derived(items.filter((item:ItemCardState):boolean=>item.completed).length);
 
     function createDraft():void
@@ -251,11 +264,15 @@
         expandedID=expandedID===itemID?null:itemID;
     }
 
-    async function toggleCompleted(item:ItemCardState):Promise<void>
+    async function toggleCompleted(item:ItemCardState,collapseExpanded:boolean=false):Promise<void>
     {
         try
         {
             await SetCompleted(item.id,!item.completed);
+            if (collapseExpanded&&expandedID===item.id)
+            {
+                expandedID=null;
+            }
             await reloadItems();
         }
         catch (error:unknown)
@@ -705,7 +722,7 @@
                     <div class="summary-edit-slot">
                         <div class="summary-control-stack">
                             <button class="edit-item-button" class:visible={isExpanded&&!isEditing} type="button" aria-hidden={!isExpanded||isEditing} disabled={!isExpanded||isEditing} tabindex={isExpanded&&!isEditing?0:-1} onclick={(event:MouseEvent)=>{event.stopPropagation();beginEdit(item);}}>Edit item</button>
-                            <button class="mark-complete-button" class:visible={isExpanded&&!isEditing&&!showCompleted} type="button" aria-label="Mark complete" title="Mark complete" aria-hidden={!isExpanded||isEditing||showCompleted} disabled={!isExpanded||isEditing||showCompleted||isDraft} tabindex={isExpanded&&!isEditing&&!showCompleted?0:-1} onclick={(event:MouseEvent)=>{event.stopPropagation();if (!isDraft) void toggleCompleted(itemData as ItemCardState);}}>✓</button>
+                            <button class="mark-complete-button" class:visible={isExpanded&&!isEditing&&!showCompleted} type="button" aria-label="Mark complete" title="Mark complete" aria-hidden={!isExpanded||isEditing||showCompleted} disabled={!isExpanded||isEditing||showCompleted||isDraft} tabindex={isExpanded&&!isEditing&&!showCompleted?0:-1} onclick={(event:MouseEvent)=>{event.stopPropagation();if (!isDraft) void toggleCompleted(itemData as ItemCardState,true);}}>✓</button>
                         </div>
                     </div>
 
@@ -815,7 +832,7 @@
             <span>{completedItemCount} completed</span>
         </div>
         <div class="status-bar-controls">
-            <button class="status-bar-button completed-status-button" type="button" aria-pressed={showCompleted} disabled={editingID!==null} onclick={()=>showCompleted=!showCompleted}>show complete: {showCompleted?"yes":"no"}</button>
+            <button class="status-bar-button completed-status-button" type="button" aria-pressed={showCompleted} disabled={editingID!==null} onclick={toggleShowCompleted}>show complete: {showCompleted?"yes":"no"}</button>
             <button class="status-bar-button" type="button" disabled={editingID!==null||items.length<2} onclick={shuffleItems}>shuffle items</button>
             <button class="status-bar-button" type="button" disabled={editingID!==null||items.length<2} onclick={toggleDateSort}>sort mode: {sortMode==="random"?"random":sortMode==="date-asc"?"date ↑":"date ↓"}</button>
             <button class="status-bar-button" type="button" disabled={editingID!==null||items.filter((item:ItemCardState):boolean=>item.attachments.some((attachment:ResearchAttachment):boolean=>attachment.kind==="image")).length===0} onclick={shuffleThumbnails}>shuffle thumbnails</button>
